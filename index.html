@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SkillSphere – Community Skill & Resource Exchange</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/landing.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+  <div class="page-glow glow-one"></div>
+  <div class="page-glow glow-two"></div>
+  <div class="grid-overlay"></div>
+
+  <!-- NAV -->
+  <nav class="navbar">
+    <div class="nav-brand">🌍 <span>SkillSphere</span></div>
+    <ul class="nav-links">
+      <li><a href="#how">How It Works</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="pages/login.html" class="btn-outline">Login</a></li>
+      <li><a href="pages/signup.html" class="btn-primary">Join Free</a></li>
+    </ul>
+    <div class="hamburger" onclick="toggleNav()"><i class="fas fa-bars"></i></div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">🚀 Freshathon 2.0 Project</div>
+      <h1>Share Skills.<br/>Share Resources.<br/><span class="highlight">Grow Together.</span></h1>
+      <p>SkillSphere connects your community — exchange skills, share tools & resources, build trust. No money needed, just time.</p>
+      <div class="hero-btns">
+        <a href="pages/signup.html" class="btn-primary btn-lg">Get Started Free</a>
+        <a href="#how" class="btn-ghost btn-lg">See How It Works</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><strong>500+</strong><span>Skills Listed</span></div>
+        <div class="stat"><strong>200+</strong><span>Resources Shared</span></div>
+        <div class="stat"><strong>1000+</strong><span>Community Members</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-floating-card card-top">
+        <span>Live exchange</span>
+        <strong>Mentor nearby</strong>
+      </div>
+      <div class="globe-card">
+        <div class="avatar-ring">
+          <div class="av av1">👩‍💻</div>
+          <div class="av av2">👨‍🔧</div>
+          <div class="av av3">👩‍🎨</div>
+          <div class="av av4">👨‍🍳</div>
+          <div class="av av5">👩‍🏫</div>
+          <div class="av av6">👨‍⚕️</div>
+        </div>
+        <div class="center-icon">🌍</div>
+      </div>
+      <div class="hero-floating-card card-bottom">
+        <span>Community trust</span>
+        <strong>Safe local sharing</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-section" id="how">
+    <h2>How It Works</h2>
+    <p class="section-sub">Simple 3-step process to start exchanging</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-icon teal">1</div>
+        <h3>Create Profile</h3>
+        <p>Sign up and list your skills — coding, cooking, teaching, repair work, anything!</p>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step">
+        <div class="step-icon coral">2</div>
+        <h3>Find or Offer</h3>
+        <p>Browse your community, request help or offer your skill in exchange for theirs.</p>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step">
+        <div class="step-icon gold">3</div>
+        <h3>Exchange & Rate</h3>
+        <p>Complete the exchange and build your trust score with ratings & reviews.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features-section" id="features">
+    <h2>Everything Your Community Needs</h2>
+    <p class="section-sub feature-sub">Beautifully simple tools for skill exchange, resource sharing, and trust-building.</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="f-icon">🤝</div>
+        <h3>Skill Exchange</h3>
+        <p>Trade skills with neighbors — no money, just time-based exchanges that benefit everyone.</p>
+      </div>
+      <div class="feature-card">
+        <div class="f-icon">📦</div>
+        <h3>Resource Sharing</h3>
+        <p>Borrow tools, books, equipment from community members. Stop buying, start sharing.</p>
+      </div>
+      <div class="feature-card">
+        <div class="f-icon">⭐</div>
+        <h3>Trust Score</h3>
+        <p>Every exchange earns ratings. Build reputation, unlock more community features.</p>
+      </div>
+      <div class="feature-card">
+        <div class="f-icon">🔒</div>
+        <h3>Verified Users</h3>
+        <p>Email-verified accounts with admin moderation keep the community safe & trusted.</p>
+      </div>
+      <div class="feature-card">
+        <div class="f-icon">📍</div>
+        <h3>Local First</h3>
+        <p>Connect with people near you. Location-aware matching for in-person exchanges.</p>
+      </div>
+      <div class="feature-card">
+        <div class="f-icon">⚡</div>
+        <h3>Real-time Updates</h3>
+        <p>Instant notifications for requests, approvals, and messages. Always in the loop.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <h2>Ready to Join Your Community?</h2>
+    <p>Empowering Communities Through Shared Skills & Resources.</p>
+    <a href="pages/signup.html" class="btn-primary btn-lg">Join SkillSphere Today</a>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-brand">🌍 SkillSphere</div>
+    <p>Built with ❤️ by Team Spark — SriRam Palanisamy & Team | Freshathon 2.0</p>
+    <p style="margin-top:8px; opacity:0.5; font-size:0.8rem;">Shared Skills. Shared Resources. Shared Future.</p>
+  </footer>
+
+  <script>
+    function toggleNav() {
+      document.querySelector('.nav-links').classList.toggle('open');
+    }
+  </script>
+</body>
+</html>

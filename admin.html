@@ -1,0 +1,268 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Panel – SkillSphere</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body { background: var(--light); }
+    .admin-layout { display: flex; min-height: calc(100vh - 64px); }
+
+    /* SIDEBAR */
+    .sidebar { width: 220px; background: #0a0f1a; color: #fff; padding: 24px 0; flex-shrink: 0; }
+    .sidebar-title { padding: 0 20px 16px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--coral); font-weight: 700; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 12px; }
+    .sidebar-nav a { display: flex; align-items: center; gap: 12px; padding: 12px 20px; color: #aaa; font-weight: 500; font-size: 0.9rem; text-decoration: none; transition: all 0.2s; }
+    .sidebar-nav a:hover, .sidebar-nav a.active { background: rgba(231,111,81,0.15); color: #fff; border-left: 3px solid var(--coral); }
+    .sidebar-nav a i { width: 16px; text-align: center; }
+
+    /* MAIN */
+    .admin-main { flex: 1; padding: 36px 40px; overflow-y: auto; }
+    .admin-header { margin-bottom: 32px; }
+    .admin-header h1 { font-size: 1.7rem; font-weight: 900; color: var(--navy); }
+    .admin-header p  { color: var(--muted); margin-top: 4px; }
+
+    /* STATS ROW */
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap: 18px; margin-bottom: 32px; }
+    .stat-box { background: #fff; border-radius: var(--radius); padding: 20px; box-shadow: var(--card-shadow); border-left: 4px solid var(--teal); }
+    .stat-box .s-label { font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+    .stat-box .s-value { font-size: 1.8rem; font-weight: 900; color: var(--navy); }
+    .stat-box.coral { border-color: var(--coral); }
+    .stat-box.gold  { border-color: var(--gold); }
+    .stat-box.green { border-color: #1a7f44; }
+
+    /* TABS */
+    .tabs { display: flex; gap: 4px; background: #fff; padding: 6px; border-radius: 10px; margin-bottom: 24px; width: fit-content; box-shadow: var(--card-shadow); }
+    .tab-btn { padding: 10px 20px; border: none; border-radius: 7px; cursor: pointer; font-weight: 600; font-size: 0.88rem; background: transparent; color: var(--muted); transition: all 0.2s; }
+    .tab-btn.active { background: var(--navy); color: #fff; }
+
+    /* TABLE */
+    .admin-table { width: 100%; background: #fff; border-radius: var(--radius); box-shadow: var(--card-shadow); overflow: hidden; }
+    .admin-table table { width: 100%; border-collapse: collapse; }
+    .admin-table th { background: var(--navy); color: #fff; padding: 14px 18px; text-align: left; font-size: 0.85rem; font-weight: 600; }
+    .admin-table td { padding: 14px 18px; border-bottom: 1px solid #f0f0f0; font-size: 0.88rem; color: var(--dark); vertical-align: middle; }
+    .admin-table tr:last-child td { border-bottom: none; }
+    .admin-table tr:hover td { background: #f9f9f9; }
+
+    /* ACTION BTNS */
+    .act-verify   { background: #e6f9ee; color: #1a7f44; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.8rem; }
+    .act-remove   { background: #fdeee9; color: var(--coral); border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.8rem; }
+    .act-approve  { background: #e0f5f5; color: var(--teal); border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.8rem; }
+
+    .section-panel { display: none; }
+    .section-panel.active { display: block; }
+
+    .empty-row td { text-align: center; color: var(--muted); padding: 40px !important; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">🌍 <span>SkillSphere</span> <span style="background:var(--coral);color:#fff;font-size:0.7rem;padding:2px 8px;border-radius:4px;margin-left:8px;">ADMIN</span></div>
+    <ul class="nav-links" style="list-style:none;display:flex;gap:20px;align-items:center;">
+      <li><span id="adminName" style="color:var(--mint);font-weight:600;"></span></li>
+      <li><button class="btn-outline" onclick="logout()">Logout</button></li>
+    </ul>
+  </nav>
+
+  <div class="admin-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-title">Admin Panel</div>
+      <nav class="sidebar-nav">
+        <a href="#" class="active" onclick="switchTab('users',this)"><i class="fas fa-users"></i> Users</a>
+        <a href="#" onclick="switchTab('skills',this)"><i class="fas fa-lightbulb"></i> Skills</a>
+        <a href="#" onclick="switchTab('resources',this)"><i class="fas fa-box"></i> Resources</a>
+        <a href="#" onclick="switchTab('requests',this)"><i class="fas fa-exchange-alt"></i> Requests</a>
+        <a href="dashboard.html"><i class="fas fa-arrow-left"></i> Back to App</a>
+      </nav>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="admin-main">
+      <div class="admin-header">
+        <h1>🛡️ Admin Verification Panel</h1>
+        <p>Manage users, skills, resources and exchange requests.</p>
+      </div>
+
+      <!-- STATS -->
+      <div class="stats-row">
+        <div class="stat-box"><div class="s-label">Total Users</div><div class="s-value" id="statUsers">–</div></div>
+        <div class="stat-box coral"><div class="s-label">Unverified Users</div><div class="s-value" id="statUnverified">–</div></div>
+        <div class="stat-box gold"><div class="s-label">Active Skills</div><div class="s-value" id="statSkills">–</div></div>
+        <div class="stat-box green"><div class="s-label">Resources Shared</div><div class="s-value" id="statRes">–</div></div>
+        <div class="stat-box"><div class="s-label">Pending Requests</div><div class="s-value" id="statReq">–</div></div>
+      </div>
+
+      <!-- USERS PANEL -->
+      <div class="section-panel active" id="panelUsers">
+        <div class="admin-table">
+          <table>
+            <thead><tr><th>User</th><th>Email</th><th>Location</th><th>Trust</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="usersTableBody"><tr class="empty-row"><td colspan="6">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SKILLS PANEL -->
+      <div class="section-panel" id="panelSkills">
+        <div class="admin-table">
+          <table>
+            <thead><tr><th>Skill</th><th>Category</th><th>Posted By</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="skillsTableBody"><tr class="empty-row"><td colspan="5">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- RESOURCES PANEL -->
+      <div class="section-panel" id="panelResources">
+        <div class="admin-table">
+          <table>
+            <thead><tr><th>Resource</th><th>Category</th><th>Owner</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="resourcesTableBody"><tr class="empty-row"><td colspan="5">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REQUESTS PANEL -->
+      <div class="section-panel" id="panelRequests">
+        <div class="admin-table">
+          <table>
+            <thead><tr><th>From</th><th>To</th><th>Type</th><th>Item</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="requestsTableBody"><tr class="empty-row"><td colspan="6">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+    <script type="module">
+  import { get, patch, del, requireAuth, logout as apiLogout } from "../js/api.js";
+
+  window.logout = async () => apiLogout("../index.html");
+
+  window.switchTab = (tab, el) => {
+    document.querySelectorAll(".section-panel").forEach((p) => p.classList.remove("active"));
+    document.querySelectorAll(".sidebar-nav a").forEach((a) => a.classList.remove("active"));
+    document.getElementById("panel" + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add("active");
+    el.classList.add("active");
+  };
+
+  async function loadAll() {
+    const data = await get("/api/admin/overview");
+    const users = data.users || [];
+    const skills = data.skills || [];
+    const resources = data.resources || [];
+    const requests = data.requests || [];
+
+    document.getElementById("statUsers").textContent = users.length;
+    document.getElementById("statUnverified").textContent = users.filter((u) => !u.isVerified).length;
+    document.getElementById("statSkills").textContent = skills.filter((s) => s.status === "active").length;
+    document.getElementById("statRes").textContent = resources.length;
+    document.getElementById("statReq").textContent = requests.filter((r) => r.status === "pending").length;
+
+    document.getElementById("usersTableBody").innerHTML = users.length
+      ? users
+          .map(
+            (u) => `
+      <tr>
+        <td><strong>${u.firstName} ${u.lastName}</strong><br/><small class="badge badge-${u.role === "admin" ? "coral" : "teal"}">${u.role}</small></td>
+        <td>${u.email}</td>
+        <td>${u.location || "-"}</td>
+        <td style="color:var(--gold);">${u.trustScore || 0}</td>
+        <td>${u.isVerified ? '<span class="badge badge-green">Verified</span>' : '<span class="badge badge-coral">Unverified</span>'}</td>
+        <td>
+          ${!u.isVerified ? `<button class="act-verify" onclick="verifyUser('${u.id}')">Verify</button>` : ""}
+          <button class="act-remove" onclick="removeUser('${u.id}')">Remove</button>
+        </td>
+      </tr>`
+          )
+          .join("")
+      : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:32px;">No users yet</td></tr>';
+
+    document.getElementById("skillsTableBody").innerHTML = skills.length
+      ? skills
+          .map(
+            (s) => `
+      <tr>
+        <td><strong>${s.title}</strong></td>
+        <td><span class="badge badge-teal">${s.category}</span></td>
+        <td>${s.ownerName || "-"}</td>
+        <td>${s.status === "active" ? '<span class="badge badge-green">Active</span>' : '<span class="badge badge-coral">Inactive</span>'}</td>
+        <td><button class="act-remove" onclick="deleteSkill('${s.id}')">Remove</button></td>
+      </tr>`
+          )
+          .join("")
+      : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:32px;">No skills yet</td></tr>';
+
+    document.getElementById("resourcesTableBody").innerHTML = resources.length
+      ? resources
+          .map(
+            (r) => `
+      <tr>
+        <td>${r.emoji || "📦"} <strong>${r.title}</strong></td>
+        <td><span class="badge badge-teal">${r.category}</span></td>
+        <td>${r.ownerName || "-"}</td>
+        <td><span class="badge badge-${r.status === "available" ? "green" : "coral"}">${r.status}</span></td>
+        <td><button class="act-remove" onclick="deleteRes('${r.id}')">Remove</button></td>
+      </tr>`
+          )
+          .join("")
+      : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:32px;">No resources yet</td></tr>';
+
+    document.getElementById("requestsTableBody").innerHTML = requests.length
+      ? requests
+          .map(
+            (r) => `
+      <tr>
+        <td>${r.fromName || "-"}</td>
+        <td>${r.toUserName || "-"}</td>
+        <td><span class="badge badge-teal">${r.type || "skill"}</span></td>
+        <td>${r.skillWanted || r.resourceTitle || "-"}</td>
+        <td><span class="badge badge-${r.status === "pending" ? "gold" : r.status === "accepted" ? "green" : "coral"}">${r.status}</span></td>
+        <td><button class="act-remove" onclick="deleteReq('${r.id}')">Delete</button></td>
+      </tr>`
+          )
+          .join("")
+      : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:32px;">No requests yet</td></tr>';
+  }
+
+  window.verifyUser = async (uid) => {
+    await patch(`/api/admin/users/${uid}/verify`, {});
+    await loadAll();
+  };
+
+  window.removeUser = async (uid) => {
+    if (!confirm("Remove this user?")) return;
+    await del(`/api/admin/users/${uid}`);
+    await loadAll();
+  };
+
+  window.deleteSkill = async (id) => {
+    if (!confirm("Remove skill?")) return;
+    await del(`/api/admin/skills/${id}`);
+    await loadAll();
+  };
+
+  window.deleteRes = async (id) => {
+    if (!confirm("Remove resource?")) return;
+    await del(`/api/admin/resources/${id}`);
+    await loadAll();
+  };
+
+  window.deleteReq = async (id) => {
+    if (!confirm("Delete request?")) return;
+    await del(`/api/admin/requests/${id}`);
+    await loadAll();
+  };
+
+  (async () => {
+    const user = await requireAuth({ redirectTo: "login.html", adminOnly: true, forbiddenRedirect: "dashboard.html" });
+    if (!user) return;
+    document.getElementById("adminName").textContent = `${user.firstName} (Admin)`;
+    await loadAll();
+  })();
+</script>
+</body>
+</html>

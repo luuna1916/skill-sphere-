@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Resource Sharing – SkillSphere</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body { background: linear-gradient(180deg, #f9f4eb 0%, #fffdf8 100%); }
+    .page-wrap { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
+    .section-tabs { display:flex; gap:12px; flex-wrap:wrap; margin-bottom: 18px; }
+    .section-tab { padding:10px 16px; border-radius:999px; border:1px solid rgba(31,41,55,0.12); background:rgba(255,255,255,0.8); color:var(--navy); font-weight:700; }
+    .section-tab.active { background: var(--coral); color:#fff; border-color: var(--coral); }
+    .page-header { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.9fr); margin-bottom: 28px; gap: 18px; }
+    .intro-card {
+      background: linear-gradient(135deg, #c96a4a 0%, #b95643 48%, #d8964b 100%);
+      color: #fff;
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: var(--card-shadow);
+    }
+    .intro-card h1 { font-size: 2rem; font-weight: 800; margin-bottom: 8px; }
+    .intro-card p { color: rgba(255,255,255,0.88); max-width: 700px; }
+    .intro-pills { display:flex; gap:10px; flex-wrap:wrap; margin-top: 18px; }
+    .intro-pills span { padding:7px 12px; border-radius:999px; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.16); font-size:0.8rem; }
+    .summary-card {
+      background: rgba(255,255,255,0.84);
+      border: 1px solid rgba(31,41,55,0.08);
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: var(--card-shadow);
+    }
+    .summary-card h2 { font-size:1.08rem; color:var(--navy); margin-bottom:12px; }
+    .summary-list { display:grid; gap:12px; }
+    .summary-item { display:flex; justify-content:space-between; gap:12px; padding-bottom:12px; border-bottom:1px solid rgba(31,41,55,0.08); }
+    .summary-item:last-child { border-bottom:none; padding-bottom:0; }
+    .summary-item span { color: var(--muted); font-size:0.88rem; }
+    .summary-item strong { color: var(--navy); }
+
+    .control-panel { background: rgba(255,255,255,0.9); border-radius: 24px; padding: 20px; box-shadow: var(--card-shadow); border:1px solid rgba(31,41,55,0.06); margin-bottom: 28px; }
+    .search-bar { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(140px, 1fr)) auto; gap: 12px; margin-bottom: 18px; }
+    .search-bar input,
+    .search-bar select { width:100%; padding: 12px 18px; border: 2px solid #e7e0d4; border-radius: 12px; font-size: 0.95rem; outline: none; }
+    .search-bar input:focus,
+    .search-bar select:focus { border-color: var(--coral); }
+    .search-bar button { background: var(--coral); color: #fff; border: none; padding: 12px 24px; border-radius: 12px; cursor: pointer; font-weight: 600; }
+    .filters { display: flex; gap: 12px; flex-wrap: wrap; }
+    .filter-btn { background: #fff; border: 2px solid #e0e0e0; color: var(--dark); padding: 8px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.88rem; transition: all 0.2s; }
+    .filter-btn.active, .filter-btn:hover { border-color: var(--coral); color: var(--coral); background: #fdeee9; }
+
+    .resources-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 22px; }
+    .res-card { background: rgba(255,255,255,0.92); border-radius: 22px; box-shadow: var(--card-shadow); overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; border:1px solid rgba(31,41,55,0.08); }
+    .res-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.13); }
+    .res-card-img { height: 160px; background: linear-gradient(135deg, #f7ece0, #f1ddc7); display: flex; align-items: center; justify-content: center; font-size: 4rem; position: relative; }
+    .res-status { position: absolute; top: 12px; right: 12px; }
+    .res-body { padding: 20px; }
+    .res-title { font-size: 1.1rem; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+    .res-desc  { font-size: 0.87rem; color: var(--muted); margin-bottom: 14px; line-height: 1.5; }
+    .borrow-flow { padding: 14px 16px; border-radius: 16px; background: #fbf2eb; color: var(--navy); font-size: 0.83rem; margin-bottom: 16px; }
+    .res-meta  { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .res-footer { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-top: 1px solid #f0f0f0; }
+    .res-owner { font-size: 0.82rem; color: var(--muted); }
+
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: #fff; border-radius: 18px; padding: 36px; width: 100%; max-width: 500px; position: relative; max-height: 90vh; overflow-y: auto; }
+    .modal h2 { font-size: 1.3rem; font-weight: 800; color: var(--navy); margin-bottom: 24px; }
+    .modal-close { position: absolute; top: 16px; right: 20px; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--muted); }
+    .emoji-picker { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+    .emoji-opt { font-size: 1.8rem; cursor: pointer; padding: 6px; border-radius: 8px; border: 2px solid transparent; transition: all 0.2s; }
+    .emoji-opt.selected { border-color: var(--coral); background: #fff4ee; }
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+    .empty-state .empty-icon { font-size: 4rem; margin-bottom: 16px; }
+    .borrow-steps { background: var(--light); border-radius: 10px; padding: 16px; margin-bottom: 20px; }
+    .borrow-steps p { font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+    .borrow-steps .step-flow { font-size: 0.88rem; color: var(--navy); font-weight: 600; }
+
+    @media(max-width:900px) {
+      .page-header { grid-template-columns: 1fr; }
+      .search-bar { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">🌍 <span>SkillSphere</span></div>
+    <ul class="nav-links" style="list-style:none;display:flex;gap:20px;align-items:center;">
+      <li><a href="dashboard.html" style="color:#ccc;font-weight:500;"><i class="fas fa-home"></i> Dashboard</a></li>
+      <li><a href="skills.html" style="color:#ccc;font-weight:500;">Skills</a></li>
+      <li><button class="btn-outline" onclick="logout()">Logout</button></li>
+    </ul>
+    <div class="hamburger" onclick="toggleNav()"><i class="fas fa-bars"></i></div>
+  </nav>
+
+  <div class="page-wrap">
+    <div class="section-tabs">
+      <a href="dashboard.html" class="section-tab">Exchange Hub</a>
+      <a href="skills.html" class="section-tab">Skills</a>
+      <span class="section-tab active">Resources</span>
+    </div>
+
+    <div class="page-header">
+      <div class="intro-card">
+        <h1>Resource Sharing</h1>
+        <p>This section is separated from skills so users can directly browse borrowable items, check location, and send a resource request.</p>
+        <div class="intro-pills">
+          <span>Borrow and return flow</span>
+          <span>Owner approval</span>
+          <span>Location visible</span>
+          <span>Community trust</span>
+        </div>
+      </div>
+      <div class="summary-card">
+        <h2>Demo focus</h2>
+        <div class="summary-list">
+          <div class="summary-item"><span>Resources listed</span><strong id="resourcesCount">0</strong></div>
+          <div class="summary-item"><span>Locations shown</span><strong id="resourceLocations">0</strong></div>
+          <div class="summary-item"><span>Available now</span><strong id="availableCount">0</strong></div>
+        </div>
+        <button class="btn-coral" onclick="openAddModal()" style="margin-top:18px;width:100%;"><i class="fas fa-plus"></i> Share a Resource</button>
+      </div>
+    </div>
+
+    <div class="control-panel">
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search resources — drill, books, camera..."/>
+        <input type="text" id="locationInput" placeholder="Filter by location"/>
+        <select id="durationInput">
+          <option value="">Any duration</option>
+          <option value="1 day">1 day</option>
+          <option value="3 days">3 days</option>
+          <option value="1 week">1 week</option>
+          <option value="2 weeks">2 weeks</option>
+        </select>
+        <select id="statusInput">
+          <option value="">Any availability</option>
+          <option value="available">Available now</option>
+        </select>
+        <button onclick="applyFilters()"><i class="fas fa-filter"></i> Apply</button>
+      </div>
+
+      <div class="filters">
+        <button class="filter-btn active" onclick="filterRes('all',this)">All Resources</button>
+        <button class="filter-btn" onclick="filterRes('Tools',this)">Tools</button>
+        <button class="filter-btn" onclick="filterRes('Books',this)">Books</button>
+        <button class="filter-btn" onclick="filterRes('Electronics',this)">Electronics</button>
+        <button class="filter-btn" onclick="filterRes('Kitchen',this)">Kitchen</button>
+        <button class="filter-btn" onclick="filterRes('Sports',this)">Sports</button>
+        <button class="filter-btn" onclick="filterRes('Other',this)">Other</button>
+      </div>
+    </div>
+
+    <div class="resources-grid" id="resourcesGrid">
+      <div class="empty-state" style="grid-column:1/-1;">
+        <div class="empty-icon">⏳</div><p>Loading resources...</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="addModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeAddModal()">✕</button>
+      <h2>📦 Share a Resource</h2>
+      <div id="addMsg"></div>
+
+      <div class="form-group">
+        <label>Resource Name *</label>
+        <input type="text" id="resTitle" placeholder="e.g. Power Drill, Python Book"/>
+      </div>
+      <div class="form-group">
+        <label>Category *</label>
+        <select id="resCategory">
+          <option value="">Select category</option>
+          <option>Tools</option><option>Books</option><option>Electronics</option>
+          <option>Kitchen</option><option>Sports</option><option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="resDesc" placeholder="Condition, any usage instructions..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Pick an Icon</label>
+        <div class="emoji-picker" id="emojiPicker"></div>
+      </div>
+      <div class="form-group">
+        <label>Max Borrow Duration</label>
+        <select id="resDuration">
+          <option value="1 day">1 Day</option>
+          <option value="3 days">3 Days</option>
+          <option value="1 week" selected>1 Week</option>
+          <option value="2 weeks">2 Weeks</option>
+        </select>
+      </div>
+      <button class="btn-coral" style="width:100%;" onclick="addResource()">
+        <i class="fas fa-check"></i> Post Resource
+      </button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="borrowModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeBorrowModal()">✕</button>
+      <h2>🤝 Request to Borrow</h2>
+      <div id="borrowMsg"></div>
+      <p style="color:var(--muted);margin-bottom:16px;">Item: <strong id="borrowTitle"></strong></p>
+      <div class="borrow-steps">
+        <p>How it works:</p>
+        <div class="step-flow">Request → Owner Approves → You Borrow → Return → Feedback ⭐</div>
+      </div>
+      <div class="form-group">
+        <label>When do you need it?</label>
+        <input type="date" id="borrowDate"/>
+      </div>
+      <div class="form-group">
+        <label>Your message to the owner</label>
+        <textarea id="borrowMessage" placeholder="Hi, I'd like to borrow your... I'll return it by..."></textarea>
+      </div>
+      <button class="btn-coral" style="width:100%;" onclick="sendBorrowReq()">
+        <i class="fas fa-paper-plane"></i> Send Borrow Request
+      </button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { get, post, requireAuth, logout as apiLogout } from "../js/api.js";
+
+    let currentUser = null;
+    let allRes = [];
+    let selectedRes = null;
+    let selectedEmoji = "📦";
+    let activeCategory = "all";
+
+    window.toggleNav = () => document.querySelector(".nav-links").classList.toggle("open");
+    window.logout = async () => apiLogout("../index.html");
+    window.openAddModal = () => document.getElementById("addModal").classList.add("open");
+    window.closeAddModal = () => document.getElementById("addModal").classList.remove("open");
+    window.closeBorrowModal = () => document.getElementById("borrowModal").classList.remove("open");
+
+    const emojis = ["🔧", "🪛", "📚", "💻", "📷", "⚽", "🎸", "🍳", "🪚", "🔌", "📱", "🎮", "🧰", "🏕️", "🧲"];
+    document.getElementById("emojiPicker").innerHTML = emojis
+      .map((e) => `<span class="emoji-opt" onclick="selectEmoji(this,'${e}')">${e}</span>`)
+      .join("");
+
+    window.selectEmoji = (el, emoji) => {
+      document.querySelectorAll(".emoji-opt").forEach((node) => node.classList.remove("selected"));
+      el.classList.add("selected");
+      selectedEmoji = emoji;
+    };
+
+    async function loadResources() {
+      const grid = document.getElementById("resourcesGrid");
+      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon">⏳</div><p>Loading...</p></div>';
+      const data = await get("/api/resources?category=all");
+      allRes = data.resources || [];
+      renderResources();
+    }
+
+    function renderResources() {
+      const grid = document.getElementById("resourcesGrid");
+      const searchTerm = document.getElementById("searchInput").value.trim().toLowerCase();
+      const locationTerm = document.getElementById("locationInput").value.trim().toLowerCase();
+      const durationTerm = document.getElementById("durationInput").value.trim().toLowerCase();
+      const statusTerm = document.getElementById("statusInput").value.trim().toLowerCase();
+
+      const filtered = allRes.filter((r) => {
+        const matchesCategory = activeCategory === "all" || r.category === activeCategory;
+        const haystack = `${r.title} ${r.description || ""} ${r.ownerName || ""} ${r.category || ""}`.toLowerCase();
+        const matchesSearch = !searchTerm || haystack.includes(searchTerm);
+        const matchesLocation = !locationTerm || String(r.location || "").toLowerCase().includes(locationTerm);
+        const matchesDuration = !durationTerm || String(r.duration || "").toLowerCase() === durationTerm;
+        const matchesStatus = !statusTerm || statusTerm === "available";
+        return matchesCategory && matchesSearch && matchesLocation && matchesDuration && matchesStatus;
+      });
+
+      document.getElementById("resourcesCount").textContent = filtered.length;
+      document.getElementById("resourceLocations").textContent = new Set(filtered.map((r) => (r.location || "").trim()).filter(Boolean)).size;
+      document.getElementById("availableCount").textContent = filtered.length;
+
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon">🔍</div><p>No resources found. Be the first to share one!</p></div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map((r) => `
+        <div class="res-card">
+          <div class="res-card-img">
+            ${r.emoji || "📦"}
+            <div class="res-status">
+              <span class="badge badge-green">Available</span>
+            </div>
+          </div>
+          <div class="res-body">
+            <div class="res-title">${r.title}</div>
+            <div class="res-desc">${r.description || "No description provided."}</div>
+            <div class="borrow-flow">Flow: browse item → send request → owner approves → borrow → return → rate exchange</div>
+            <div class="res-meta">
+              <span class="badge badge-teal">${r.category}</span>
+              <span style="font-size:0.78rem;color:var(--muted);"><i class="fas fa-clock"></i> Max: ${r.duration || "1 week"}</span>
+              <span style="font-size:0.78rem;color:var(--muted);"><i class="fas fa-location-dot"></i> ${r.location || "Local"}</span>
+            </div>
+          </div>
+          <div class="res-footer">
+            <div class="res-owner">👤 ${r.ownerName || "Community Member"} • ${r.location || "Local"}</div>
+            ${r.ownerId !== currentUser.id
+              ? `<button class="btn-primary btn-sm" onclick="openBorrow('${r.id}','${r.title}','${r.ownerId}','${r.ownerName}')">Borrow →</button>`
+              : `<span class="badge badge-gold">Your Item</span>`}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.filterRes = (cat, btn) => {
+      activeCategory = cat;
+      document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderResources();
+    };
+
+    window.applyFilters = () => renderResources();
+
+    window.addResource = async () => {
+      const title = document.getElementById("resTitle").value.trim();
+      const category = document.getElementById("resCategory").value;
+      const description = document.getElementById("resDesc").value.trim();
+      const duration = document.getElementById("resDuration").value;
+
+      if (!title || !category) {
+        showMsg("addMsg", "Fill required fields.", "error");
+        return;
+      }
+
+      try {
+        await post("/api/resources", { title, category, description, duration, emoji: selectedEmoji });
+        showMsg("addMsg", "Resource shared!", "success");
+        setTimeout(async () => {
+          closeAddModal();
+          await loadResources();
+        }, 700);
+      } catch (err) {
+        showMsg("addMsg", err.message || "Failed to add resource", "error");
+      }
+    };
+
+    window.openBorrow = (id, title, ownerId, ownerName) => {
+      selectedRes = { id, title, ownerId, ownerName };
+      document.getElementById("borrowTitle").textContent = title;
+      document.getElementById("borrowModal").classList.add("open");
+    };
+
+    window.sendBorrowReq = async () => {
+      const message = document.getElementById("borrowMessage").value.trim();
+      const borrowDate = document.getElementById("borrowDate").value;
+
+      if (!message) {
+        showMsg("borrowMsg", "Add a message.", "error");
+        return;
+      }
+
+      try {
+        await post("/api/requests", {
+          type: "resource",
+          resourceId: Number(selectedRes.id),
+          resourceTitle: selectedRes.title,
+          toUserId: Number(selectedRes.ownerId),
+          toUserName: selectedRes.ownerName,
+          message,
+          borrowDate
+        });
+        showMsg("borrowMsg", "Borrow request sent!", "success");
+        setTimeout(closeBorrowModal, 800);
+      } catch (err) {
+        showMsg("borrowMsg", err.message || "Failed to send request", "error");
+      }
+    };
+
+    function showMsg(id, text, type) {
+      document.getElementById(id).innerHTML = `<div class="alert alert-${type}">${text}</div>`;
+    }
+
+    document.getElementById("searchInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") window.applyFilters();
+    });
+
+    (async () => {
+      currentUser = await requireAuth({ redirectTo: "login.html" });
+      if (!currentUser) return;
+      await loadResources();
+    })();
+  </script>
+</body>
+</html>

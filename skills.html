@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Skill Exchange – SkillSphere</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body { background: linear-gradient(180deg, #f7f2e9 0%, #fdfbf7 100%); }
+    .page-wrap { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
+    .section-tabs { display:flex; gap:12px; flex-wrap:wrap; margin-bottom: 18px; }
+    .section-tab { padding:10px 16px; border-radius:999px; border:1px solid rgba(31,41,55,0.12); background:rgba(255,255,255,0.8); color:var(--navy); font-weight:700; }
+    .section-tab.active { background: var(--navy); color:#fff; border-color: var(--navy); }
+    .page-header { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.9fr); margin-bottom: 28px; gap: 18px; }
+    .intro-card {
+      background: linear-gradient(135deg, #2c7a7b 0%, #356f7f 100%);
+      color: #fff;
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: var(--card-shadow);
+    }
+    .intro-card h1 { font-size: 2rem; font-weight: 800; margin-bottom: 8px; }
+    .intro-card p { color: rgba(255,255,255,0.86); max-width: 700px; }
+    .intro-pills { display:flex; gap:10px; flex-wrap:wrap; margin-top: 18px; }
+    .intro-pills span { padding:7px 12px; border-radius:999px; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.16); font-size:0.8rem; }
+    .summary-card {
+      background: rgba(255,255,255,0.84);
+      border: 1px solid rgba(31,41,55,0.08);
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: var(--card-shadow);
+    }
+    .summary-card h2 { font-size:1.08rem; color:var(--navy); margin-bottom:12px; }
+    .summary-list { display:grid; gap:12px; }
+    .summary-item { display:flex; justify-content:space-between; gap:12px; padding-bottom:12px; border-bottom:1px solid rgba(31,41,55,0.08); }
+    .summary-item:last-child { border-bottom:none; padding-bottom:0; }
+    .summary-item span { color: var(--muted); font-size:0.88rem; }
+    .summary-item strong { color: var(--navy); }
+
+    .control-panel { background: rgba(255,255,255,0.9); border-radius: 24px; padding: 20px; box-shadow: var(--card-shadow); border:1px solid rgba(31,41,55,0.06); margin-bottom: 28px; }
+    .search-bar { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(140px, 1fr)) auto; gap: 12px; margin-bottom: 18px; }
+    .search-bar input,
+    .search-bar select { width:100%; padding: 12px 18px; border: 2px solid #e7e0d4; border-radius: 12px; font-size: 0.95rem; outline: none; }
+    .search-bar input:focus,
+    .search-bar select:focus { border-color: var(--teal); }
+    .search-bar button { background: var(--teal); color: #fff; border: none; padding: 12px 24px; border-radius: 12px; cursor: pointer; font-weight: 600; }
+    .filters { display: flex; gap: 12px; flex-wrap: wrap; }
+    .filter-btn { background: #fff; border: 2px solid #e0e0e0; color: var(--dark); padding: 8px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.88rem; transition: all 0.2s; }
+    .filter-btn.active, .filter-btn:hover { border-color: var(--teal); color: var(--teal); background: #e0f5f5; }
+
+    .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap: 22px; }
+    .skill-card { background: rgba(255,255,255,0.92); border-radius: 22px; box-shadow: var(--card-shadow); overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; border:1px solid rgba(31,41,55,0.08); }
+    .skill-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.13); }
+    .skill-card-top { height: 10px; }
+    .skill-card-top.teal  { background: var(--teal); }
+    .skill-card-top.coral { background: var(--coral); }
+    .skill-card-top.gold  { background: var(--gold); }
+    .skill-card-body { padding: 22px; }
+    .skill-card-user { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .skill-card-avatar { width: 44px; height: 44px; border-radius: 16px; background: var(--light); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+    .skill-card-user-info strong { font-size: 0.95rem; color: var(--navy); display: block; }
+    .skill-card-user-info span { font-size: 0.8rem; color: var(--muted); }
+    .skill-title { font-size: 1.15rem; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
+    .skill-desc { font-size: 0.88rem; color: var(--muted); margin-bottom: 14px; line-height: 1.5; }
+    .request-flow { padding: 14px 16px; border-radius: 16px; background: #f7f2ea; color: var(--navy); font-size: 0.83rem; margin-bottom: 18px; }
+    .skill-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .skill-card-footer { display: flex; align-items: center; justify-content: space-between; padding: 14px 22px; border-top: 1px solid #f0f0f0; }
+    .trust-score { font-size: 0.82rem; color: var(--muted); }
+    .trust-score strong { color: var(--gold); }
+
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: #fff; border-radius: 18px; padding: 36px; width: 100%; max-width: 500px; position: relative; max-height: 90vh; overflow-y: auto; }
+    .modal h2 { font-size: 1.3rem; font-weight: 800; color: var(--navy); margin-bottom: 24px; }
+    .modal-close { position: absolute; top: 16px; right: 20px; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--muted); }
+
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+    .empty-state .empty-icon { font-size: 4rem; margin-bottom: 16px; }
+
+    @media(max-width:900px) {
+      .page-header { grid-template-columns: 1fr; }
+      .search-bar { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">🌍 <span>SkillSphere</span></div>
+    <ul class="nav-links" style="list-style:none;display:flex;gap:20px;align-items:center;">
+      <li><a href="dashboard.html" style="color:#ccc;font-weight:500;"><i class="fas fa-home"></i> Dashboard</a></li>
+      <li><a href="resources.html" style="color:#ccc;font-weight:500;">Resources</a></li>
+      <li><button class="btn-outline" onclick="logout()">Logout</button></li>
+    </ul>
+    <div class="hamburger" onclick="toggleNav()"><i class="fas fa-bars"></i></div>
+  </nav>
+
+  <div class="page-wrap">
+    <div class="section-tabs">
+      <a href="dashboard.html" class="section-tab">Exchange Hub</a>
+      <span class="section-tab active">Skills</span>
+      <a href="resources.html" class="section-tab">Resources</a>
+    </div>
+
+    <div class="page-header">
+      <div class="intro-card">
+        <h1>Skill Exchange</h1>
+        <p>Users can enter this section separately, discover people by category, location, and rating, then send a skill exchange request.</p>
+        <div class="intro-pills">
+          <span>Location-first</span>
+          <span>Ratings visible</span>
+          <span>Request sending enabled</span>
+          <span>Approval via dashboard</span>
+        </div>
+      </div>
+      <div class="summary-card">
+        <h2>Demo focus</h2>
+        <div class="summary-list">
+          <div class="summary-item"><span>Skill listings</span><strong id="skillsCount">0</strong></div>
+          <div class="summary-item"><span>Average visible rating</span><strong id="avgSkillRating">0.0</strong></div>
+          <div class="summary-item"><span>Locations shown</span><strong id="locationsCovered">0</strong></div>
+        </div>
+        <button class="btn-primary" onclick="openModal()" style="margin-top:18px;width:100%;"><i class="fas fa-plus"></i> List My Skill</button>
+      </div>
+    </div>
+
+    <div class="control-panel">
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search skills — cooking, coding, design..."/>
+        <input type="text" id="locationInput" placeholder="Filter by location"/>
+        <select id="ratingInput">
+          <option value="0">Any rating</option>
+          <option value="4">4.0+ rating</option>
+          <option value="3">3.0+ rating</option>
+        </select>
+        <select id="availabilityInput">
+          <option value="">Any availability</option>
+          <option value="weekend">Weekend</option>
+          <option value="evening">Evening</option>
+          <option value="morning">Morning</option>
+        </select>
+        <button onclick="applyFilters()"><i class="fas fa-filter"></i> Apply</button>
+      </div>
+
+      <div class="filters">
+        <button class="filter-btn active" onclick="filterSkills('all', this)">All Skills</button>
+        <button class="filter-btn" onclick="filterSkills('Coding', this)">Coding</button>
+        <button class="filter-btn" onclick="filterSkills('Design', this)">Design</button>
+        <button class="filter-btn" onclick="filterSkills('Teaching', this)">Teaching</button>
+        <button class="filter-btn" onclick="filterSkills('Cooking', this)">Cooking</button>
+        <button class="filter-btn" onclick="filterSkills('Repair', this)">Repair</button>
+        <button class="filter-btn" onclick="filterSkills('Music', this)">Music</button>
+      </div>
+    </div>
+
+    <div class="skills-grid" id="skillsGrid">
+      <div class="empty-state" style="grid-column:1/-1;">
+        <div class="empty-icon">⏳</div>
+        <p>Loading skills from your community...</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="addModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <h2>✨ List Your Skill</h2>
+      <div id="modalMsg"></div>
+      <div class="form-group">
+        <label>Skill Title *</label>
+        <input type="text" id="skillTitle" placeholder="e.g. Python Programming, Guitar Lessons"/>
+      </div>
+      <div class="form-group">
+        <label>Category *</label>
+        <select id="skillCategory">
+          <option value="">Select category</option>
+          <option>Coding</option><option>Design</option><option>Teaching</option>
+          <option>Cooking</option><option>Repair</option><option>Music</option>
+          <option>Gardening</option><option>Photography</option><option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Description *</label>
+        <textarea id="skillDesc" placeholder="Describe what you offer and what you'd like in exchange..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>What do you want in exchange?</label>
+        <input type="text" id="skillWant" placeholder="e.g. Cooking lessons, Graphic design help"/>
+      </div>
+      <div class="form-group">
+        <label>Availability</label>
+        <input type="text" id="skillAvail" placeholder="e.g. Weekends, Evenings after 6pm"/>
+      </div>
+      <button class="btn-primary" style="width:100%;" onclick="addSkill()">
+        <i class="fas fa-check"></i> Post Skill
+      </button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="requestModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeReqModal()">✕</button>
+      <h2>🤝 Send Exchange Request</h2>
+      <div id="reqModalMsg"></div>
+      <p style="color:var(--muted);margin-bottom:20px;">Requesting: <strong id="reqSkillTitle"></strong></p>
+      <div class="form-group">
+        <label>Your message</label>
+        <textarea id="reqMessage" placeholder="Introduce yourself and explain what you can offer in return..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>What skill/help are you offering in return?</label>
+        <input type="text" id="reqOffer" placeholder="e.g. I can help with web design"/>
+      </div>
+      <button class="btn-primary" style="width:100%;" onclick="sendRequest()">
+        <i class="fas fa-paper-plane"></i> Send Request
+      </button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { get, post, requireAuth, logout as apiLogout } from "../js/api.js";
+
+    let currentUser = null;
+    let allSkills = [];
+    let selectedSkillDoc = null;
+    const colors = ["teal", "coral", "gold"];
+    let activeCategory = "all";
+
+    window.toggleNav = () => document.querySelector(".nav-links").classList.toggle("open");
+    window.logout = async () => apiLogout("../index.html");
+    window.openModal = () => document.getElementById("addModal").classList.add("open");
+    window.closeModal = () => document.getElementById("addModal").classList.remove("open");
+    window.closeReqModal = () => document.getElementById("requestModal").classList.remove("open");
+
+    async function loadSkills() {
+      const grid = document.getElementById("skillsGrid");
+      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon">⏳</div><p>Loading...</p></div>';
+      const data = await get("/api/skills?category=all");
+      allSkills = data.skills || [];
+      renderSkills();
+    }
+
+    function renderSkills() {
+      const grid = document.getElementById("skillsGrid");
+      const searchTerm = document.getElementById("searchInput").value.trim().toLowerCase();
+      const locationTerm = document.getElementById("locationInput").value.trim().toLowerCase();
+      const ratingFloor = Number(document.getElementById("ratingInput").value || 0);
+      const availabilityTerm = document.getElementById("availabilityInput").value.trim().toLowerCase();
+
+      const filtered = allSkills.filter((s) => {
+        const matchesCategory = activeCategory === "all" || s.category === activeCategory;
+        const haystack = `${s.title} ${s.description || ""} ${s.ownerName || ""} ${s.category || ""} ${s.wants || ""}`.toLowerCase();
+        const matchesSearch = !searchTerm || haystack.includes(searchTerm);
+        const matchesLocation = !locationTerm || String(s.location || "").toLowerCase().includes(locationTerm);
+        const matchesRating = Number(s.ratingAverage || 0) >= ratingFloor;
+        const matchesAvailability = !availabilityTerm || String(s.availability || "").toLowerCase().includes(availabilityTerm);
+        return matchesCategory && matchesSearch && matchesLocation && matchesRating && matchesAvailability;
+      });
+
+      document.getElementById("skillsCount").textContent = filtered.length;
+      document.getElementById("avgSkillRating").textContent = filtered.length
+        ? (filtered.reduce((sum, s) => sum + Number(s.ratingAverage || 0), 0) / filtered.length).toFixed(1)
+        : "0.0";
+      document.getElementById("locationsCovered").textContent = new Set(filtered.map((s) => (s.location || "").trim()).filter(Boolean)).size;
+
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon">🔍</div><p>No skills found. Be the first to list one!</p></div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map((s, i) => `
+        <div class="skill-card">
+          <div class="skill-card-top ${colors[i % 3]}"></div>
+          <div class="skill-card-body">
+            <div class="skill-card-user">
+              <div class="skill-card-avatar">👤</div>
+              <div class="skill-card-user-info">
+                <strong>${s.ownerName || "Community Member"}</strong>
+                <span><i class="fas fa-location-dot"></i> ${s.location || "Local"} • Rating ${(Number(s.ratingAverage || 0)).toFixed(1)} (${s.ratingCount || 0})</span>
+              </div>
+            </div>
+            <div class="skill-title">${s.title}</div>
+            <div class="skill-desc">${s.description || ""}</div>
+            <div class="request-flow">Flow: discover → send request → owner approves → complete exchange → rate partner</div>
+            <div class="skill-meta">
+              <span class="badge badge-teal">${s.category}</span>
+              ${s.wants ? `<span class="badge badge-gold">Wants: ${s.wants}</span>` : ""}
+              ${s.availability ? `<span style="font-size:0.78rem;color:var(--muted);"><i class="fas fa-clock"></i> ${s.availability}</span>` : ""}
+              <span style="font-size:0.78rem;color:var(--muted);"><i class="fas fa-shield-heart"></i> Trust ${s.ownerTrust || 0}</span>
+            </div>
+          </div>
+          <div class="skill-card-footer">
+            <div class="trust-score">Trust <strong>${s.ownerTrust || 0}</strong> • Rating <strong>${(Number(s.ratingAverage || 0)).toFixed(1)}</strong></div>
+            ${s.ownerId !== currentUser.id
+              ? `<button class="btn-primary btn-sm" onclick="openRequest('${s.id}','${s.title}','${s.ownerId}','${s.ownerName}')">Request →</button>`
+              : `<span class="badge badge-green">Your Skill</span>`}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.applyFilters = () => renderSkills();
+
+    window.filterSkills = (cat, btn) => {
+      activeCategory = cat;
+      document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderSkills();
+    };
+
+    window.addSkill = async () => {
+      const title = document.getElementById("skillTitle").value.trim();
+      const category = document.getElementById("skillCategory").value;
+      const description = document.getElementById("skillDesc").value.trim();
+      const wants = document.getElementById("skillWant").value.trim();
+      const availability = document.getElementById("skillAvail").value.trim();
+
+      if (!title || !category || !description) {
+        showModalMsg("Fill all required fields.", "error");
+        return;
+      }
+
+      try {
+        await post("/api/skills", { title, category, description, wants, availability });
+        showModalMsg("Skill posted!", "success");
+        setTimeout(async () => {
+          closeModal();
+          await loadSkills();
+        }, 700);
+      } catch (err) {
+        showModalMsg(err.message || "Failed to post skill", "error");
+      }
+    };
+
+    window.openRequest = (skillId, title, toUserId, toUserName) => {
+      selectedSkillDoc = { skillId, title, toUserId, toUserName };
+      document.getElementById("reqSkillTitle").textContent = title;
+      document.getElementById("requestModal").classList.add("open");
+    };
+
+    window.sendRequest = async () => {
+      const message = document.getElementById("reqMessage").value.trim();
+      const offer = document.getElementById("reqOffer").value.trim();
+      if (!message) {
+        document.getElementById("reqModalMsg").innerHTML = '<div class="alert alert-error">Add a message.</div>';
+        return;
+      }
+
+      try {
+        await post("/api/requests", {
+          type: "skill",
+          skillId: Number(selectedSkillDoc.skillId),
+          skillWanted: selectedSkillDoc.title,
+          toUserId: Number(selectedSkillDoc.toUserId),
+          toUserName: selectedSkillDoc.toUserName,
+          message,
+          offer
+        });
+        document.getElementById("reqModalMsg").innerHTML = '<div class="alert alert-success">Request sent!</div>';
+        setTimeout(closeReqModal, 800);
+      } catch (err) {
+        document.getElementById("reqModalMsg").innerHTML = `<div class="alert alert-error">${err.message || "Failed"}</div>`;
+      }
+    };
+
+    function showModalMsg(text, type) {
+      document.getElementById("modalMsg").innerHTML = `<div class="alert alert-${type}">${text}</div>`;
+    }
+
+    document.getElementById("searchInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") window.applyFilters();
+    });
+
+    (async () => {
+      currentUser = await requireAuth({ redirectTo: "login.html" });
+      if (!currentUser) return;
+      await loadSkills();
+    })();
+  </script>
+</body>
+</html>

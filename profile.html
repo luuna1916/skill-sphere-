@@ -1,0 +1,625 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Profile - SkillSphere</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(78, 168, 222, 0.12), transparent 22%),
+        radial-gradient(circle at top right, rgba(214, 93, 177, 0.10), transparent 20%),
+        linear-gradient(180deg, #f8f4ec 0%, #f3efe8 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .floating-shape {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(2px);
+      opacity: 0.55;
+      animation: floatAround 11s ease-in-out infinite;
+      z-index: 0;
+    }
+    .floating-shape.one {
+      width: 140px;
+      height: 140px;
+      top: 120px;
+      left: -30px;
+      background: radial-gradient(circle, rgba(78, 168, 222, 0.28), rgba(78, 168, 222, 0.02));
+    }
+    .floating-shape.two {
+      width: 180px;
+      height: 180px;
+      top: 220px;
+      right: -60px;
+      background: radial-gradient(circle, rgba(214, 93, 177, 0.22), rgba(214, 93, 177, 0.02));
+      animation-delay: -3s;
+    }
+    .floating-shape.three {
+      width: 110px;
+      height: 110px;
+      bottom: 40px;
+      left: 18%;
+      background: radial-gradient(circle, rgba(244, 185, 66, 0.24), rgba(244, 185, 66, 0.02));
+      animation-delay: -6s;
+    }
+    @keyframes floatAround {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(0, -18px, 0) scale(1.04); }
+    }
+    .page-wrap { max-width: 1040px; margin: 0 auto; padding: 40px 24px; position: relative; z-index: 1; }
+    .profile-card { background: linear-gradient(180deg, #ffffff, #fdf9ff); border-radius: 20px; box-shadow: var(--card-shadow); overflow: hidden; margin-bottom: 28px; border: 1px solid rgba(31, 41, 55, 0.06); }
+    .profile-banner {
+      background:
+        radial-gradient(circle at 20% 30%, rgba(255, 209, 102, 0.22), transparent 18%),
+        radial-gradient(circle at 85% 20%, rgba(214, 93, 177, 0.18), transparent 18%),
+        linear-gradient(135deg, #102033, #1c4d63);
+      height: 150px;
+      position: relative;
+      overflow: hidden;
+    }
+    .profile-banner::after {
+      content: "";
+      position: absolute;
+      inset: auto -30px -35px auto;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      animation: pulseGlow 6s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); opacity: 0.55; }
+      50% { transform: scale(1.08); opacity: 0.8; }
+    }
+    .profile-avatar { width: 90px; height: 90px; border-radius: 50%; background: linear-gradient(135deg, var(--teal), var(--sky)); border: 4px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; position: absolute; bottom: -45px; left: 32px; box-shadow: 0 16px 36px rgba(16, 32, 51, 0.22); overflow: hidden; color: #fff; }
+    .profile-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .profile-body { padding: 60px 32px 32px; }
+    .profile-name { font-size: 1.6rem; font-weight: 900; color: var(--navy); }
+    .profile-meta { display: flex; gap: 20px; margin-top: 8px; flex-wrap: wrap; }
+    .profile-meta span { color: var(--muted); font-size: 0.88rem; }
+    .profile-trust { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
+    .trust-pill { background: linear-gradient(135deg, rgba(78,168,222,0.14), rgba(214,93,177,0.12)); border-radius: 14px; padding: 12px 20px; text-align: center; border: 1px solid rgba(78,168,222,0.16); }
+    .trust-pill strong { display: block; font-size: 1.5rem; font-weight: 900; color: var(--gold); }
+    .trust-pill span { font-size: 0.78rem; color: var(--muted); }
+
+    .edit-section { background: linear-gradient(180deg, #ffffff, #f6fffc); border-radius: var(--radius); box-shadow: var(--card-shadow); padding: 28px; margin-bottom: 24px; border: 1px solid rgba(31, 41, 55, 0.06); }
+    .edit-section h2 { font-size: 1.1rem; font-weight: 800; color: var(--navy); margin-bottom: 20px; }
+    .photo-editor {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(78,168,222,0.10), rgba(214,93,177,0.10));
+      border: 1px solid rgba(78,168,222,0.14);
+      margin-bottom: 22px;
+    }
+    .photo-preview {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--teal), var(--sky));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: #fff;
+      font-size: 2rem;
+      flex-shrink: 0;
+      box-shadow: 0 14px 28px rgba(16, 32, 51, 0.16);
+    }
+    .photo-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-copy { flex: 1; }
+    .photo-copy strong { display: block; color: var(--navy); margin-bottom: 4px; }
+    .photo-copy p { color: var(--muted); font-size: 0.85rem; }
+    .photo-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .photo-actions input { display: none; }
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .skill-tag { background: linear-gradient(135deg, rgba(46,196,182,0.10), rgba(78,168,222,0.10)); border: 1px solid rgba(44,122,123,0.26); color: var(--teal); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .skill-tag.active { background: linear-gradient(135deg, var(--teal), var(--sky)); color: #fff; border-color: transparent; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    #profileMsg { display: none; }
+    .profile-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.9fr); gap: 24px; align-items: start; }
+    .map-card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(248,252,255,0.94));
+      border-radius: 22px;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      border: 1px solid rgba(31, 41, 55, 0.06);
+      position: sticky;
+      top: 92px;
+    }
+    .map-card-head {
+      padding: 22px 22px 12px;
+      background: linear-gradient(135deg, rgba(78,168,222,0.16), rgba(214,93,177,0.14), rgba(255,138,91,0.12));
+    }
+    .map-card-head h2 { font-size: 1.05rem; color: var(--navy); margin-bottom: 6px; }
+    .map-card-head p { color: var(--muted); font-size: 0.88rem; }
+    .map-frame {
+      display: block;
+      width: 100%;
+      height: 280px;
+      border: 0;
+      background: linear-gradient(135deg, #deefff, #fff0ea);
+    }
+    .map-placeholder {
+      height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      color: var(--muted);
+      background:
+        radial-gradient(circle at 25% 30%, rgba(78,168,222,0.20), transparent 16%),
+        radial-gradient(circle at 72% 38%, rgba(214,93,177,0.16), transparent 18%),
+        linear-gradient(180deg, #f4fbff, #fff4ea);
+    }
+    .map-actions { padding: 18px 22px 22px; }
+    .map-coords { font-size: 0.84rem; color: var(--muted); margin-bottom: 14px; }
+    .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .location-help { margin-top: 10px; font-size: 0.82rem; color: var(--muted); }
+    .map-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: var(--berry);
+      font-weight: 700;
+    }
+    .map-symbol {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 10px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: #fff;
+      background: linear-gradient(135deg, var(--sky), var(--berry));
+      box-shadow: 0 14px 28px rgba(31, 41, 55, 0.14);
+    }
+    @media (max-width: 900px) {
+      .profile-grid { grid-template-columns: 1fr; }
+      .map-card { position: static; }
+    }
+    @media (max-width: 768px) {
+      .two-col { grid-template-columns: 1fr; }
+      .profile-trust { flex-wrap: wrap; }
+      .profile-body { padding: 60px 20px 24px; }
+      .profile-avatar { left: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="floating-shape one"></div>
+  <div class="floating-shape two"></div>
+  <div class="floating-shape three"></div>
+  <nav class="navbar">
+    <div class="nav-brand"><i class="fas fa-globe-americas"></i> <span>SkillSphere</span></div>
+    <ul class="nav-links" style="list-style:none;display:flex;gap:20px;align-items:center;">
+      <li><a href="dashboard.html" style="color:#ccc;font-weight:500;"><i class="fas fa-home"></i> Dashboard</a></li>
+      <li><a href="skills.html" style="color:#ccc;font-weight:500;">Skills</a></li>
+      <li><button class="btn-outline" onclick="logout()">Logout</button></li>
+    </ul>
+  </nav>
+
+  <div class="page-wrap">
+    <div class="profile-grid">
+      <div>
+        <!-- PROFILE CARD -->
+        <div class="profile-card">
+          <div class="profile-banner"></div>
+          <div class="profile-avatar" id="profileAvatar"><i class="fas fa-user"></i></div>
+          <div class="profile-body">
+            <div class="profile-name" id="profileName">Loading...</div>
+            <div class="profile-meta">
+              <span><i class="fas fa-envelope"></i> <span id="profileEmail">-</span></span>
+              <span><i class="fas fa-map-marker-alt"></i> <span id="profileLocation">-</span></span>
+              <span><i class="fas fa-user-tag"></i> <span id="profileRole">-</span></span>
+            </div>
+            <div class="profile-trust">
+              <div class="trust-pill"><strong id="trustVal">0</strong><span>Trust Score</span></div>
+              <div class="trust-pill"><strong id="exchVal">0</strong><span>Exchanges</span></div>
+              <div class="trust-pill"><strong id="skillsVal">0</strong><span>Skills</span></div>
+            </div>
+            <div style="margin-top:16px;" id="mySkillsList"></div>
+          </div>
+        </div>
+
+        <!-- EDIT PROFILE -->
+        <div class="edit-section">
+          <h2><i class="fas fa-edit" style="color:var(--teal);"></i> Edit Profile</h2>
+          <div id="profileMsg" class="alert"></div>
+          <div class="photo-editor">
+            <div class="photo-preview" id="photoPreview"><i class="fas fa-user"></i></div>
+            <div class="photo-copy">
+              <strong>Profile Photo</strong>
+              <p>Add a profile picture so others can recognize you more easily.</p>
+              <div class="photo-actions">
+                <label class="btn-primary btn-sm" for="avatarInput"><i class="fas fa-image"></i> Choose Photo</label>
+                <input type="file" id="avatarInput" accept="image/*" />
+                <button class="btn-outline btn-sm" type="button" onclick="removeAvatar()"><i class="fas fa-trash"></i> Remove</button>
+              </div>
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="form-group"><label>First Name</label><input type="text" id="editFirst"/></div>
+            <div class="form-group"><label>Last Name</label><input type="text" id="editLast"/></div>
+          </div>
+          <div class="form-group"><label>Location</label><input type="text" id="editLocation" placeholder="City, State or neighborhood"/></div>
+          <div class="form-group">
+            <label>My Skills <small style="color:var(--muted)">(click to toggle)</small></label>
+            <div class="skill-tags" id="editSkillTags">
+              <span class="skill-tag" onclick="toggleTag(this)">Coding</span>
+              <span class="skill-tag" onclick="toggleTag(this)">Design</span>
+              <span class="skill-tag" onclick="toggleTag(this)">Teaching</span>
+              <span class="skill-tag" onclick="toggleTag(this)">Cooking</span>
+              <span class="skill-tag" onclick="toggleTag(this)">Repair</span>
+              <span class="skill-tag" onclick="toggleTag(this)">Music</span>
+              <span class="skill-tag" onclick="toggleTag(this)">Gardening</span>
+              <span class="skill-tag" onclick="toggleTag(this)">Photography</span>
+              <span class="skill-tag" onclick="toggleTag(this)">Other</span>
+            </div>
+          </div>
+          <button class="btn-primary" onclick="saveProfile()"><i class="fas fa-save"></i> Save Changes</button>
+        </div>
+      </div>
+
+      <aside class="map-card">
+        <div class="map-card-head">
+          <h2><i class="fas fa-map-location-dot" style="color:var(--sky);"></i> Location Map</h2>
+          <p>Show where you are available in the community. You can type a place and also use your current device location.</p>
+        </div>
+        <div id="mapContainer">
+          <div class="map-placeholder">
+            <div>
+              <div class="map-symbol"><i class="fas fa-map-marked-alt"></i></div>
+              <div>Add your location to preview your area on the map.</div>
+            </div>
+          </div>
+        </div>
+        <div class="map-actions">
+          <div class="map-coords" id="coordText">Coordinates will appear here after you choose a location.</div>
+          <div class="btn-row">
+            <button class="btn-primary btn-sm" type="button" onclick="useCurrentLocation()"><i class="fas fa-location-crosshairs"></i> Use Current Location</button>
+            <button class="btn-outline btn-sm" type="button" onclick="refreshMapFromText()"><i class="fas fa-rotate"></i> Preview Typed Location</button>
+          </div>
+          <a id="openMapLink" class="map-link" href="https://www.openstreetmap.org" target="_blank" rel="noopener noreferrer">
+            <i class="fas fa-up-right-from-square"></i> Open Map
+          </a>
+          <div class="location-help">For the best result, type a city or use your device location, then save your profile.</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script type="module">
+  import { get, put, requireAuth, logout as apiLogout } from "../js/api.js";
+
+  let currentUser = null;
+  let selectedCoords = { latitude: null, longitude: null };
+  let geocodeRequestId = 0;
+  let geocodeTimer = null;
+  let avatarData = "";
+  window.toggleTag = (el) => el.classList.toggle("active");
+  window.logout = async () => apiLogout("../index.html");
+  window.refreshMapFromText = refreshMapFromText;
+  window.useCurrentLocation = useCurrentLocation;
+  window.removeAvatar = removeAvatar;
+
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    })[char]);
+  }
+
+  function updateCoordText() {
+    const el = document.getElementById("coordText");
+    const mapLink = document.getElementById("openMapLink");
+    if (selectedCoords.latitude == null || selectedCoords.longitude == null) {
+      el.textContent = "Coordinates will appear here after you choose a location.";
+      const typedLocation = document.getElementById("editLocation").value.trim();
+      mapLink.href = typedLocation
+        ? `https://www.openstreetmap.org/search?query=${encodeURIComponent(typedLocation)}`
+        : "https://www.openstreetmap.org";
+      return;
+    }
+    el.textContent = `Lat ${selectedCoords.latitude.toFixed(5)}, Lng ${selectedCoords.longitude.toFixed(5)}`;
+    mapLink.href = `https://www.openstreetmap.org/?mlat=${selectedCoords.latitude}&mlon=${selectedCoords.longitude}#map=14/${selectedCoords.latitude}/${selectedCoords.longitude}`;
+  }
+
+  function renderAvatar() {
+    const markup = avatarData
+      ? `<img src="${avatarData}" alt="Profile photo" />`
+      : `<i class="fas fa-user"></i>`;
+    document.getElementById("profileAvatar").innerHTML = markup;
+    document.getElementById("photoPreview").innerHTML = markup;
+  }
+
+  function removeAvatar() {
+    avatarData = "";
+    document.getElementById("avatarInput").value = "";
+    renderAvatar();
+    showMsg("Profile photo removed. Save changes to keep it.", "info");
+  }
+
+  function handleAvatarChange(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      showMsg("Please choose an image file.", "error");
+      event.target.value = "";
+      return;
+    }
+    if (file.size > 1_500_000) {
+      showMsg("Photo is too large. Choose one under 1.5 MB.", "error");
+      event.target.value = "";
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      avatarData = typeof reader.result === "string" ? reader.result : "";
+      renderAvatar();
+      showMsg("Profile photo selected. Save changes to update it.", "info");
+    };
+    reader.onerror = () => {
+      showMsg("Could not read that photo. Try another file.", "error");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function renderMap() {
+    const container = document.getElementById("mapContainer");
+    const typedLocation = document.getElementById("editLocation").value.trim();
+
+    if (selectedCoords.latitude != null && selectedCoords.longitude != null) {
+      const lat = selectedCoords.latitude;
+      const lng = selectedCoords.longitude;
+      const delta = 0.035;
+      const src = `https://www.openstreetmap.org/export/embed.html?bbox=${lng - delta}%2C${lat - delta}%2C${lng + delta}%2C${lat + delta}&layer=mapnik&marker=${lat}%2C${lng}`;
+      container.innerHTML = `<iframe class="map-frame" title="Profile location map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${src}"></iframe>`;
+      updateCoordText();
+      return;
+    }
+
+    if (typedLocation) {
+      const querySrc = `https://www.google.com/maps?q=${encodeURIComponent(typedLocation)}&output=embed`;
+      container.innerHTML = `
+        <iframe
+          class="map-frame"
+          title="Profile location map"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          src="${querySrc}">
+        </iframe>
+      `;
+      updateCoordText();
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="map-placeholder">
+        <div>
+          <div class="map-symbol"><i class="fas fa-map-marked-alt"></i></div>
+          <div>Add your location to preview your area on the map.</div>
+        </div>
+      </div>
+    `;
+    updateCoordText();
+  }
+
+  async function geocodeLocation(locationText) {
+    const query = String(locationText || "").trim();
+    if (!query) return null;
+
+    const response = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(query)}`,
+      {
+        headers: {
+          Accept: "application/json",
+        },
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Map search failed");
+    }
+
+    const results = await response.json();
+    if (!Array.isArray(results) || !results.length) {
+      return null;
+    }
+
+    const first = results[0];
+    const latitude = Number(first.lat);
+    const longitude = Number(first.lon);
+
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+      return null;
+    }
+
+    return { latitude, longitude };
+  }
+
+  async function refreshMapFromText(options = {}) {
+    const { silent = false } = options;
+    const requestId = ++geocodeRequestId;
+    const typedLocation = document.getElementById("editLocation").value.trim();
+
+    if (!typedLocation) {
+      selectedCoords = { latitude: null, longitude: null };
+      renderMap();
+      return;
+    }
+
+    try {
+      const coords = await geocodeLocation(typedLocation);
+      if (requestId !== geocodeRequestId) return;
+
+      if (!coords) {
+        selectedCoords = { latitude: null, longitude: null };
+        renderMap();
+        if (!silent) showMsg("Showing address-based map preview.", "info");
+        return;
+      }
+
+      selectedCoords = coords;
+      renderMap();
+      if (!silent) showMsg("Map location found.", "success");
+    } catch (err) {
+      if (requestId !== geocodeRequestId) return;
+      selectedCoords = { latitude: null, longitude: null };
+      renderMap();
+      if (!silent) showMsg("Showing address-based map preview.", "info");
+    }
+  }
+
+  async function useCurrentLocation() {
+    if (!navigator.geolocation) {
+      showMsg("This browser does not support device location.", "error");
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        selectedCoords = {
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        };
+        renderMap();
+        showMsg("Current location added to your profile map.", "success");
+      },
+      () => {
+        showMsg("Location permission is blocked. Type your address or allow browser location access.", "error");
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+    );
+  }
+
+  function scheduleMapLookup() {
+    const typedLocation = document.getElementById("editLocation").value.trim();
+    if (geocodeTimer) clearTimeout(geocodeTimer);
+
+    if (!typedLocation) {
+      selectedCoords = { latitude: null, longitude: null };
+      renderMap();
+      return;
+    }
+
+    geocodeTimer = setTimeout(() => {
+      refreshMapFromText({ silent: true });
+    }, 700);
+  }
+
+  async function loadProfile() {
+    const data = await get("/api/users/me");
+    const d = data.user;
+    avatarData = d.avatarData || "";
+    selectedCoords = {
+      latitude: typeof d.latitude === "number" ? d.latitude : null,
+      longitude: typeof d.longitude === "number" ? d.longitude : null,
+    };
+
+    document.getElementById("profileName").textContent = `${d.firstName} ${d.lastName}`.trim();
+    document.getElementById("profileEmail").textContent = d.email;
+    document.getElementById("profileLocation").textContent = d.location || "Not set";
+    document.getElementById("profileRole").textContent = d.role === "admin" ? "Admin" : "Community Member";
+    document.getElementById("trustVal").textContent = d.trustScore || 0;
+    document.getElementById("exchVal").textContent = d.exchangesCompleted || 0;
+    document.getElementById("skillsVal").textContent = (d.skills || []).length;
+
+    document.getElementById("mySkillsList").innerHTML = (d.skills || [])
+      .map(
+        (s) =>
+          `<span style="display:inline-block;background:var(--light);border:1px solid var(--teal);color:var(--teal);padding:5px 12px;border-radius:20px;font-size:0.82rem;font-weight:600;margin:3px;">${s}</span>`
+      )
+      .join("");
+
+    document.getElementById("editFirst").value = d.firstName || "";
+    document.getElementById("editLast").value = d.lastName || "";
+    document.getElementById("editLocation").value = d.location || "";
+    renderAvatar();
+    renderMap();
+    if (d.location && (selectedCoords.latitude == null || selectedCoords.longitude == null)) {
+      refreshMapFromText({ silent: true });
+    }
+
+    const userSkills = d.skills || [];
+    document.querySelectorAll("#editSkillTags .skill-tag").forEach((tag) => {
+      if (userSkills.includes(tag.textContent)) tag.classList.add("active");
+      else tag.classList.remove("active");
+    });
+  }
+
+  window.saveProfile = async () => {
+    const firstName = document.getElementById("editFirst").value.trim();
+    const lastName = document.getElementById("editLast").value.trim();
+    const location = document.getElementById("editLocation").value.trim();
+    const skills = [...document.querySelectorAll("#editSkillTags .skill-tag.active")].map((t) => t.textContent);
+
+    if (!firstName) {
+      showMsg("First name required.", "error");
+      return;
+    }
+
+    try {
+      if (location && (selectedCoords.latitude == null || selectedCoords.longitude == null)) {
+        await refreshMapFromText({ silent: true });
+      }
+
+      await put("/api/users/me", {
+        firstName,
+        lastName,
+        location,
+        avatarData,
+        skills,
+        latitude: selectedCoords.latitude,
+        longitude: selectedCoords.longitude
+      });
+      showMsg("Profile updated!", "success");
+      await loadProfile();
+    } catch (err) {
+      showMsg(err.message || "Failed to update profile", "error");
+    }
+  };
+
+  function showMsg(text, type) {
+    const el = document.getElementById("profileMsg");
+    el.style.display = "block";
+    el.className = `alert alert-${type}`;
+    el.textContent = text;
+    setTimeout(() => {
+      el.style.display = "none";
+    }, 3000);
+  }
+
+  (async () => {
+    currentUser = await requireAuth({ redirectTo: "login.html" });
+    if (!currentUser) return;
+    await loadProfile();
+    document.getElementById("avatarInput").addEventListener("change", handleAvatarChange);
+    document.getElementById("editLocation").addEventListener("input", () => {
+      if (!document.getElementById("editLocation").value.trim()) {
+        selectedCoords = { latitude: null, longitude: null };
+      }
+      renderMap();
+      scheduleMapLookup();
+    });
+  })();
+</script>
+</body>
+</html>

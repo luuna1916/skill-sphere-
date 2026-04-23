@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard – SkillSphere</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(78,168,222,0.18), transparent 20%),
+        radial-gradient(circle at top right, rgba(214,93,177,0.14), transparent 20%),
+        linear-gradient(180deg, #fff8ef 0%, #f4efe5 50%, #f7f3eb 100%);
+    }
+    .dash-float {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(12px);
+      opacity: 0.4;
+      z-index: 0;
+      animation: dashFloat 10s ease-in-out infinite;
+    }
+    .dash-float.one {
+      width: 180px;
+      height: 180px;
+      top: 140px;
+      right: -60px;
+      background: radial-gradient(circle, rgba(78,168,222,0.36), rgba(78,168,222,0));
+    }
+    .dash-float.two {
+      width: 130px;
+      height: 130px;
+      bottom: 60px;
+      left: 280px;
+      background: radial-gradient(circle, rgba(214,93,177,0.30), rgba(214,93,177,0));
+      animation-delay: -4s;
+    }
+    @keyframes dashFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-22px) scale(1.05); }
+    }
+    .hero-travel {
+      position: absolute;
+      top: 28px;
+      left: -100px;
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: #fff;
+      background: linear-gradient(135deg, #ffd166, #ff8a5b);
+      box-shadow: 0 18px 40px rgba(255, 138, 91, 0.35);
+      animation: flyAcross 12s linear infinite;
+      z-index: 1;
+    }
+    .hero-travel::after {
+      content: "";
+      position: absolute;
+      width: 120px;
+      height: 18px;
+      right: 60px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255, 209, 102, 0), rgba(255, 209, 102, 0.55));
+      filter: blur(5px);
+    }
+    @keyframes flyAcross {
+      0% { transform: translateX(0) translateY(0) rotate(-8deg); opacity: 0; }
+      8% { opacity: 1; }
+      50% { transform: translateX(420px) translateY(16px) rotate(8deg); opacity: 1; }
+      92% { opacity: 1; }
+      100% { transform: translateX(820px) translateY(-8px) rotate(-6deg); opacity: 0; }
+    }
+    .dash-layout { display: flex; min-height: calc(100vh - 64px); }
+    .sidebar {
+      width: 252px;
+      background: linear-gradient(180deg, #1a2540 0%, #1d4d63 52%, #325d58 100%);
+      color: #fff;
+      padding: 28px 0;
+      flex-shrink: 0;
+      position: sticky;
+      top: 64px;
+      height: calc(100vh - 64px);
+      overflow-y: auto;
+    }
+    .sidebar-profile { text-align: center; padding: 0 20px 24px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 16px; }
+    .sidebar-avatar { width: 72px; height: 72px; border-radius: 24px; background: linear-gradient(135deg, var(--sky), var(--berry)); display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 12px; box-shadow: 0 18px 30px rgba(31, 41, 55, 0.22); }
+    .sidebar-name { font-weight: 700; font-size: 1rem; }
+    .sidebar-trust { color: var(--gold); font-size: 0.82rem; margin-top: 4px; }
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 24px;
+      color: #c9d0d9;
+      font-weight: 500;
+      transition: all 0.2s;
+      text-decoration: none;
+      font-size: 0.92rem;
+    }
+    .sidebar-nav a:hover, .sidebar-nav a.active { background: rgba(255,255,255,0.08); color: #fff; border-left: 3px solid var(--mint); }
+    .sidebar-nav a i { width: 18px; text-align: center; }
+
+    .dash-main { flex: 1; padding: 36px 40px; overflow-y: auto; }
+    .dash-header { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.95fr); gap: 24px; margin-bottom: 28px; }
+    .hero-panel {
+      background: linear-gradient(135deg, #1a2540 0%, #1f6f8b 55%, #d65db1 100%);
+      color: #fff;
+      border-radius: 28px;
+      padding: 32px;
+      box-shadow: 0 18px 45px rgba(31,41,55,0.18);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-panel::after {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      right: -70px;
+      top: -80px;
+      background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 72%);
+    }
+    .hero-kicker { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.15); border-radius:999px; font-size:0.84rem; margin-bottom:16px; }
+    .hero-panel h1 { font-size: 2.1rem; line-height: 1.08; font-weight: 800; margin-bottom: 10px; }
+    .hero-panel p { color: rgba(255,255,255,0.82); max-width: 650px; }
+    .hero-actions { display:flex; flex-wrap:wrap; gap:12px; margin:24px 0; }
+    .hero-actions .btn-primary { background:#f3ede3; color: var(--navy); }
+    .hero-actions .btn-outline { color:#fff; border-color: rgba(255,255,255,0.35); }
+    .hero-mini-stats { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:14px; }
+    .hero-mini-stat { padding:16px; border-radius:18px; background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.10); box-shadow: inset 0 1px 0 rgba(255,255,255,0.08); }
+    .hero-mini-stat strong { display:block; font-size:1.45rem; }
+    .hero-mini-stat span { color:rgba(255,255,255,0.78); font-size:0.84rem; }
+
+    .focus-card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(245,250,255,0.82));
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(31,41,55,0.08);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: var(--card-shadow);
+    }
+    .focus-card h2 { font-size: 1.2rem; color: var(--navy); margin-bottom: 8px; }
+    .focus-card p { color: var(--muted); font-size: 0.92rem; }
+    .focus-list { margin-top: 18px; display: grid; gap: 12px; }
+    .focus-item { display:flex; gap:12px; align-items:flex-start; padding:14px 0; border-bottom:1px solid rgba(31,41,55,0.08); }
+    .focus-item:last-child { border-bottom:none; padding-bottom:0; }
+    .focus-item i { width:36px; height:36px; border-radius:12px; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg, rgba(255,138,91,0.16), rgba(214,93,177,0.16)); color:var(--coral); }
+    .section-note { color: var(--muted); font-size: 0.88rem; }
+
+    .section-switcher { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; margin-bottom: 24px; }
+    .mode-card {
+      border-radius: 24px;
+      padding: 24px;
+      color: #fff;
+      min-height: 210px;
+      box-shadow: var(--card-shadow);
+    }
+    .mode-card.skills { background: linear-gradient(135deg, #198c9b 0%, #4ea8de 55%, #7ad6cc 100%); }
+    .mode-card.resources { background: linear-gradient(135deg, #ff8a5b 0%, #f4b942 50%, #d65db1 100%); }
+    .mode-card h2 { font-size: 1.45rem; margin-bottom: 8px; }
+    .mode-card p { color: rgba(255,255,255,0.86); }
+    .mode-tags { display:flex; flex-wrap:wrap; gap:8px; margin:18px 0; }
+    .mode-tags span { padding:6px 10px; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.14); border-radius:999px; font-size:0.78rem; }
+    .mode-footer { display:flex; align-items:end; justify-content:space-between; gap:12px; margin-top:20px; }
+    .mode-stat { font-size: 0.88rem; color: rgba(255,255,255,0.82); }
+    .mode-card .btn-outline { color:#fff; border-color: rgba(255,255,255,0.35); }
+
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 20px; margin-bottom: 24px; }
+    .stat-card { background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(251,248,255,0.88)); border-radius: 22px; padding: 24px; box-shadow: var(--card-shadow); border: 1px solid rgba(31,41,55,0.06); position: relative; overflow: hidden; }
+    .stat-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 6px; }
+    .stats-row .stat-card:nth-child(1)::before { background: linear-gradient(90deg, #4ea8de, #7ad6cc); }
+    .stats-row .stat-card:nth-child(2)::before { background: linear-gradient(90deg, #ffd166, #f4b942); }
+    .stats-row .stat-card:nth-child(3)::before { background: linear-gradient(90deg, #1fa87a, #7ad6cc); }
+    .stats-row .stat-card:nth-child(4)::before { background: linear-gradient(90deg, #ff8a5b, #d65db1); }
+    .stat-card .label { color: var(--muted); font-size: 0.85rem; margin-bottom: 8px; }
+    .stat-card .value { font-size: 2rem; font-weight: 900; color: var(--navy); }
+    .stat-card .icon { float: right; font-size: 1.8rem; opacity: 0.3; }
+
+    .dash-section { background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(248,252,255,0.88)); border-radius: 24px; box-shadow: var(--card-shadow); padding: 28px; margin-bottom: 24px; border: 1px solid rgba(31,41,55,0.06); position: relative; overflow: hidden; }
+    .dash-section::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: linear-gradient(90deg, var(--sky), var(--berry), var(--sun)); }
+    .dash-section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .dash-section-header h2 { font-size: 1.1rem; font-weight: 800; color: var(--navy); }
+    .dash-section:nth-of-type(1) { background: linear-gradient(180deg, #ffffff, #f5fbff); }
+    .dash-section:nth-of-type(2) { background: linear-gradient(180deg, #fffdfd, #fff7f2); }
+    .dash-section:nth-of-type(3) { background: linear-gradient(180deg, #ffffff, #f4fff9); }
+    .dash-section:nth-of-type(4) { background: linear-gradient(180deg, #ffffff, #f7f5ff); }
+    .dash-section:nth-of-type(5) { background: linear-gradient(180deg, #fffefa, #fff9ef); }
+
+    .req-item { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid #f0f0f0; }
+    .req-item:last-child { border-bottom: none; }
+    .req-avatar { width: 48px; height: 48px; border-radius: 16px; background: linear-gradient(135deg, rgba(78,168,222,0.18), rgba(214,93,177,0.18)); color: var(--navy); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+    .req-info { flex: 1; }
+    .req-info strong { display: block; font-size: 0.95rem; color: var(--navy); }
+    .req-info span { font-size: 0.82rem; color: var(--muted); }
+    .req-info small { display:block; font-size:0.8rem; color: var(--muted); margin-top:2px; }
+    .req-actions { display: flex; gap: 8px; }
+    .btn-accept { background: #e6f9ee; color: #1a7f44; border: none; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.82rem; }
+    .btn-decline { background: #fdeee9; color: var(--coral); border: none; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.82rem; }
+
+    .skill-chip { display: inline-block; background: linear-gradient(135deg, rgba(31,168,122,0.14), rgba(78,168,222,0.12)); border: 1px solid rgba(44,122,123,0.35); color: var(--teal); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; margin: 4px; }
+
+    .notif-item { display: flex; gap: 12px; padding: 12px 14px; border-bottom: 1px solid #f0f0f0; border-radius: 16px; background: rgba(255,255,255,0.55); }
+    .notif-item:last-child { border-bottom: none; }
+    .notif-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--teal); margin-top: 5px; flex-shrink: 0; box-shadow: 0 0 0 6px rgba(44,122,123,0.12); }
+    .notif-text { font-size: 0.88rem; color: var(--dark); }
+    .notif-time { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .review-card { border: 1px solid #f0f0f0; border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+    .review-card:last-child { margin-bottom: 0; }
+    .star-picker { display: flex; gap: 6px; margin: 10px 0; }
+    .star-btn { border: none; background: transparent; font-size: 1.25rem; cursor: pointer; color: #c7c7c7; }
+    .star-btn.active { color: var(--gold); }
+    .review-card textarea { min-height: 88px; }
+
+    .preview-grid { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 20px; }
+    .preview-card { background: linear-gradient(180deg, #fffdfa, #f4fbff); border:1px solid rgba(31,41,55,0.08); border-radius:20px; padding:18px; box-shadow: 0 14px 28px rgba(31,41,55,0.07); }
+    .preview-card strong { color: var(--navy); display:block; margin-bottom:6px; }
+    .preview-card p { color: var(--muted); font-size:0.88rem; }
+    .preview-meta { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; font-size:0.8rem; color:var(--muted); }
+    .preview-meta span { padding: 6px 10px; border-radius: 999px; background: rgba(78,168,222,0.10); color: var(--navy); }
+    .empty-copy { color: var(--muted); text-align:center; padding:20px; border-radius: 18px; background: linear-gradient(135deg, rgba(78,168,222,0.08), rgba(214,93,177,0.08)); }
+
+    @media(max-width:768px){
+      .sidebar { display: none; }
+      .dash-main { padding: 20px 16px; }
+      .dash-header, .section-switcher, .preview-grid { grid-template-columns: 1fr; }
+      .hero-mini-stats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="dash-float one"></div>
+  <div class="dash-float two"></div>
+  <nav class="navbar">
+    <div class="nav-brand"><i class="fas fa-globe-americas"></i> <span>SkillSphere</span></div>
+    <ul class="nav-links" style="list-style:none;display:flex;gap:20px;align-items:center;">
+      <li><a href="skills.html" style="color:#ccc;font-weight:500;">Skills</a></li>
+      <li><a href="resources.html" style="color:#ccc;font-weight:500;">Resources</a></li>
+      <li><span id="navName" style="color:var(--mint);font-weight:600;"></span></li>
+      <li><button class="btn-outline" onclick="logout()" style="cursor:pointer;">Logout</button></li>
+    </ul>
+    <div class="hamburger" onclick="toggleNav()"><i class="fas fa-bars"></i></div>
+  </nav>
+
+  <div class="dash-layout">
+    <aside class="sidebar">
+      <div class="sidebar-profile">
+        <div class="sidebar-avatar"><i class="fas fa-user"></i></div>
+        <div class="sidebar-name" id="sidebarName">Loading...</div>
+        <div class="sidebar-trust" id="sidebarTrust">Trust Score: 0</div>
+        <div style="margin-top:8px;"><span class="badge badge-teal" id="sidebarRole">Member</span></div>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="active"><i class="fas fa-home"></i> Dashboard</a>
+        <a href="skills.html"><i class="fas fa-lightbulb"></i> Skill Exchange</a>
+        <a href="resources.html"><i class="fas fa-box-open"></i> Resources</a>
+        <a href="profile.html"><i class="fas fa-user"></i> My Profile</a>
+        <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </nav>
+    </aside>
+
+    <main class="dash-main">
+      <div class="dash-header">
+        <div class="hero-panel">
+          <div class="hero-travel"><i class="fas fa-paper-plane"></i></div>
+          <div class="hero-kicker"><i class="fas fa-compass"></i> Prototype Demo Flow</div>
+          <h1>Choose how you want to exchange with your community.</h1>
+          <p>This dashboard now separates the two main journeys clearly: `Skill Exchange` and `Resource Sharing`, while keeping location, ratings, and approvals visible for your presentation.</p>
+          <div class="hero-actions">
+            <a href="skills.html" class="btn-primary"><i class="fas fa-lightbulb"></i> Open Skills</a>
+            <a href="resources.html" class="btn-outline"><i class="fas fa-box-open"></i> Open Resources</a>
+          </div>
+          <div class="hero-mini-stats">
+            <div class="hero-mini-stat">
+              <strong id="heroLocation">Not set</strong>
+              <span>Location</span>
+            </div>
+            <div class="hero-mini-stat">
+              <strong id="heroRating">0.0</strong>
+              <span>Average rating</span>
+            </div>
+            <div class="hero-mini-stat">
+              <strong id="heroRequests">0</strong>
+              <span>Pending approvals</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="focus-card">
+          <h2>Presentation highlights</h2>
+          <p>The main prototype points are visible without needing to explain hidden features.</p>
+          <div class="focus-list">
+            <div class="focus-item"><i class="fas fa-repeat"></i><div><strong>Skill and resource exchange</strong><div class="section-note">Both are separate flows with dedicated pages.</div></div></div>
+            <div class="focus-item"><i class="fas fa-location-dot"></i><div><strong>Location-first matching</strong><div class="section-note">Profiles and listings can show where the exchange is happening.</div></div></div>
+            <div class="focus-item"><i class="fas fa-star"></i><div><strong>Rating system</strong><div class="section-note">Completed exchanges feed visible review scores.</div></div></div>
+            <div class="focus-item"><i class="fas fa-clipboard-check"></i><div><strong>Request and approval</strong><div class="section-note">Users send requests from listings, owners approve from the dashboard.</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-switcher">
+        <section class="mode-card skills">
+          <h2>Skill Exchange</h2>
+          <p>Browse people who can teach, mentor, repair, design, cook, code, and more.</p>
+          <div class="mode-tags">
+            <span>Ratings visible</span>
+            <span>Location visible</span>
+            <span>Send request</span>
+          </div>
+          <div class="mode-footer">
+            <div class="mode-stat"><strong id="switchSkillCount">0</strong><br/>skills listed</div>
+            <a href="skills.html" class="btn-outline">Enter Skills</a>
+          </div>
+        </section>
+
+        <section class="mode-card resources">
+          <h2>Resource Sharing</h2>
+          <p>Borrow books, tools, electronics, and useful items without buying everything yourself.</p>
+          <div class="mode-tags">
+            <span>Borrow flow</span>
+            <span>Owner approval</span>
+            <span>Return and feedback</span>
+          </div>
+          <div class="mode-footer">
+            <div class="mode-stat"><strong id="switchResourceCount">0</strong><br/>resources shared</div>
+            <a href="resources.html" class="btn-outline">Enter Resources</a>
+          </div>
+        </section>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="label"><i class="fas fa-exchange-alt"></i> Exchanges Done</div>
+          <div class="value" id="statExchanges">0</div>
+          <i class="fas fa-handshake icon"></i>
+        </div>
+        <div class="stat-card">
+          <div class="label"><i class="fas fa-star"></i> Trust Score</div>
+          <div class="value" id="statTrust" style="color:var(--gold);">0</div>
+          <i class="fas fa-star icon" style="color:var(--gold);"></i>
+        </div>
+        <div class="stat-card">
+          <div class="label"><i class="fas fa-lightbulb"></i> Skills Listed</div>
+          <div class="value" id="statSkills">0</div>
+          <i class="fas fa-lightbulb icon" style="color:var(--teal);"></i>
+        </div>
+        <div class="stat-card">
+          <div class="label"><i class="fas fa-box"></i> Resources Shared</div>
+          <div class="value" id="statResources">0</div>
+          <i class="fas fa-box icon" style="color:var(--coral);"></i>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;flex-wrap:wrap;">
+        <div class="dash-section">
+          <div class="dash-section-header">
+            <h2><i class="fas fa-bell" style="color:var(--teal);"></i> Incoming Requests</h2>
+            <span class="badge badge-teal" id="reqCount">0 new</span>
+          </div>
+          <div id="requestsList">
+            <div class="empty-copy">No pending requests</div>
+          </div>
+        </div>
+
+        <div class="dash-section">
+          <div class="dash-section-header">
+            <h2><i class="fas fa-arrow-up-right-dots" style="color:var(--coral);"></i> Outgoing Activity</h2>
+          </div>
+          <div id="outgoingList">
+            <div class="notif-item">
+              <div class="notif-dot"></div>
+              <div><div class="notif-text">Your recent requests will appear here.</div><div class="notif-time">Waiting for activity</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-section">
+        <div class="dash-section-header">
+          <h2><i class="fas fa-lightbulb" style="color:var(--gold);"></i> My Skills</h2>
+          <a href="skills.html" class="btn-primary btn-sm">Manage Skills</a>
+        </div>
+        <div id="mySkillsList" style="min-height:40px;">
+          <span style="color:var(--muted);font-size:0.9rem;">No skills added yet. <a href="skills.html" style="color:var(--teal);">Add your first skill →</a></span>
+        </div>
+      </div>
+
+      <div class="dash-section">
+        <div class="dash-section-header">
+          <h2><i class="fas fa-layer-group" style="color:var(--coral);"></i> Exchange Preview</h2>
+          <span class="section-note">Quick sample listings for demo narration</span>
+        </div>
+        <div class="preview-grid">
+          <div>
+            <h3 style="margin-bottom:12px;color:var(--navy);font-size:1rem;">Skills</h3>
+            <div id="skillsPreview">
+              <div class="empty-copy">Loading latest skills...</div>
+            </div>
+          </div>
+          <div>
+            <h3 style="margin-bottom:12px;color:var(--navy);font-size:1rem;">Resources</h3>
+            <div id="resourcesPreview">
+              <div class="empty-copy">Loading latest resources...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-section">
+        <div class="dash-section-header">
+          <h2><i class="fas fa-star" style="color:var(--gold);"></i> Rate Completed Exchanges</h2>
+        </div>
+        <div id="reviewsPendingList" style="min-height:40px;color:var(--muted);">Loading completed exchanges...</div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { get, post, patch, requireAuth, logout as apiLogout } from "../js/api.js";
+
+    let currentUser = null;
+    const selectedRatings = {};
+    let completedRequests = [];
+
+    window.toggleNav = () => document.querySelector(".nav-links").classList.toggle("open");
+    window.logout = async () => apiLogout("../index.html");
+
+    function setUserUI(user) {
+      const fullName = `${user.firstName} ${user.lastName}`.trim();
+      document.getElementById("navName").textContent = fullName;
+      document.getElementById("sidebarName").textContent = fullName;
+      document.getElementById("sidebarTrust").textContent = `Trust Score: ${user.trustScore || 0}`;
+      document.getElementById("sidebarRole").textContent = user.role === "admin" ? "Admin" : "Member";
+      document.getElementById("heroLocation").textContent = user.location || "Add your area";
+      document.getElementById("heroRating").textContent = Number(user.ratingAverage || 0).toFixed(1);
+
+      document.getElementById("statTrust").textContent = user.trustScore || 0;
+      document.getElementById("statExchanges").textContent = user.exchangesCompleted || 0;
+      document.getElementById("statSkills").textContent = (user.skills || []).length;
+
+      if (user.skills && user.skills.length) {
+        document.getElementById("mySkillsList").innerHTML = user.skills.map((s) => `<span class="skill-chip">${s}</span>`).join("");
+      } else {
+        document.getElementById("mySkillsList").innerHTML = '<span style="color:var(--muted);font-size:0.9rem;">No skills added yet. <a href="skills.html" style="color:var(--teal);">Add your first skill →</a></span>';
+      }
+    }
+
+    function renderRequests(requests) {
+      document.getElementById("heroRequests").textContent = requests.length;
+      document.getElementById("reqCount").textContent = `${requests.length} new`;
+
+      if (!requests.length) {
+        document.getElementById("requestsList").innerHTML = '<div class="empty-copy">No pending requests</div>';
+        return;
+      }
+
+      document.getElementById("requestsList").innerHTML = requests.map((r) => `
+        <div class="req-item">
+          <div class="req-avatar"><i class="fas fa-user"></i></div>
+          <div class="req-info">
+            <strong>${r.fromName || "Community Member"}</strong>
+            <span>${r.skillWanted || r.resourceTitle || "Exchange"}</span>
+            <small>${r.type === "resource" ? "Resource borrow request" : "Skill exchange request"}</small>
+          </div>
+          <div class="req-actions">
+            <button class="btn-accept" onclick="handleReq('${r.id}','accepted')">Accept</button>
+            <button class="btn-decline" onclick="handleReq('${r.id}','declined')">Decline</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderOutgoing(requests) {
+      const outgoing = (requests || []).filter((r) => r.fromUserId === currentUser.id).slice(0, 5);
+      const container = document.getElementById("outgoingList");
+
+      if (!outgoing.length) {
+        container.innerHTML = '<div class="notif-item"><div class="notif-dot"></div><div><div class="notif-text">Your sent requests will appear here.</div><div class="notif-time">No outgoing activity</div></div></div>';
+        return;
+      }
+
+      container.innerHTML = outgoing.map((r) => `
+        <div class="notif-item">
+          <div class="notif-dot" style="background:${r.status === "accepted" ? "var(--gold)" : r.status === "declined" ? "var(--coral)" : "var(--teal)"};"></div>
+          <div>
+            <div class="notif-text">${r.skillWanted || r.resourceTitle || "Exchange request"} - <strong>${r.status}</strong></div>
+            <div class="notif-time">To ${r.toUserName || "Community member"} - ${r.type === "resource" ? "Resource" : "Skill"}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderReviewTargets(requests) {
+      completedRequests = requests || [];
+      const container = document.getElementById("reviewsPendingList");
+      const pending = completedRequests.filter((r) => r.canReview);
+
+      if (!pending.length) {
+        container.innerHTML = '<div style="color:var(--muted);">No completed exchanges waiting for your rating.</div>';
+        return;
+      }
+
+      container.innerHTML = pending.map((r) => `
+        <div class="review-card">
+          <strong>${r.otherUserName || "Community Member"}</strong>
+          <div style="color:var(--muted);font-size:0.85rem;margin-top:4px;">
+            Completed: ${r.skillWanted || r.resourceTitle || "Exchange"}
+          </div>
+          <div class="star-picker">
+            ${[1, 2, 3, 4, 5].map((star) => `<button class="star-btn ${star <= (selectedRatings[r.id] || 0) ? "active" : ""}" onclick="setRating('${r.id}', ${star})">★</button>`).join("")}
+          </div>
+          <textarea id="reviewComment-${r.id}" placeholder="Share a quick note about working with ${r.otherUserName || "this member"}..."></textarea>
+          <div style="margin-top:10px;">
+            <button class="btn-primary btn-sm" onclick="submitReview('${r.id}','${r.otherUserId}')">Submit Rating</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderPreview(targetId, items, type) {
+      const container = document.getElementById(targetId);
+
+      if (!items.length) {
+        container.innerHTML = '<div class="empty-copy">Nothing listed yet.</div>';
+        return;
+      }
+
+      container.innerHTML = items.slice(0, 3).map((item) => `
+        <div class="preview-card">
+          <strong>${item.title}</strong>
+          <p>${item.description || "No description added yet."}</p>
+          <div class="preview-meta">
+            <span><i class="fas fa-location-dot"></i> ${item.location || "Local"}</span>
+            <span><i class="fas fa-star"></i> ${Number(item.ratingAverage || 0).toFixed(1)}</span>
+            <span>${type === "skill" ? item.category : item.duration || "1 week"}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function loadDashboard() {
+      try {
+        const [data, historyData, skillsData, resourcesData] = await Promise.all([
+          get("/api/dashboard"),
+          get("/api/requests/history"),
+          get("/api/skills?category=all"),
+          get("/api/resources?category=all")
+        ]);
+
+        setUserUI(data.user);
+        document.getElementById("statResources").textContent = data.stats.resourcesCount || 0;
+        document.getElementById("switchSkillCount").textContent = (skillsData.skills || []).length;
+        document.getElementById("switchResourceCount").textContent = (resourcesData.resources || []).length;
+        renderRequests(data.pendingRequests || []);
+        renderOutgoing(historyData.requests || []);
+        renderReviewTargets(historyData.requests || []);
+        renderPreview("skillsPreview", skillsData.skills || [], "skill");
+        renderPreview("resourcesPreview", resourcesData.resources || [], "resource");
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    window.handleReq = async (reqId, status) => {
+      try {
+        await patch(`/api/requests/${reqId}`, { status });
+        if (status === "accepted") showNotif("Request accepted! Trust score +2");
+        await loadDashboard();
+      } catch (err) {
+        showNotif(err.message || "Failed to update request");
+      }
+    };
+
+    window.setRating = (requestId, rating) => {
+      selectedRatings[requestId] = rating;
+      renderReviewTargets(completedRequests);
+    };
+
+    window.submitReview = async (requestId, revieweeId) => {
+      const rating = selectedRatings[requestId] || 0;
+      const comment = document.getElementById(`reviewComment-${requestId}`).value.trim();
+
+      if (!rating) {
+        showNotif("Pick a star rating before submitting.");
+        return;
+      }
+
+      try {
+        await post("/api/reviews", {
+          requestId: Number(requestId),
+          revieweeId: Number(revieweeId),
+          rating,
+          comment
+        });
+        showNotif("Rating submitted. Thanks for the feedback.");
+        delete selectedRatings[requestId];
+        await loadDashboard();
+      } catch (err) {
+        showNotif(err.message || "Could not submit rating");
+      }
+    };
+
+    function showNotif(msg) {
+      const list = document.getElementById("outgoingList");
+      const item = document.createElement("div");
+      item.className = "notif-item";
+      item.innerHTML = `<div class="notif-dot"></div><div><div class="notif-text">${msg}</div><div class="notif-time">Just now</div></div>`;
+      list.prepend(item);
+    }
+
+    (async () => {
+      currentUser = await requireAuth({ redirectTo: "login.html" });
+      if (!currentUser) return;
+      await loadDashboard();
+      setInterval(loadDashboard, 15000);
+    })();
+  </script>
+</body>
+</html>
